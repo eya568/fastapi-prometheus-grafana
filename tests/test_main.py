@@ -181,3 +181,8 @@ def test_subtract_negative_numbers():
 def test_subtract_invalid_input():
     response = client.get("/subtract?a=abc&b=3")
     assert response.status_code == 422
+
+def test_read_root():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.json() == {"message": "it works!"}

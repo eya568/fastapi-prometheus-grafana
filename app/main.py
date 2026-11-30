@@ -4,7 +4,7 @@ import socket
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
+from fastapi import FastAPI, HTTPException, Header
 app = FastAPI()
 
 items_db: dict[int, dict] = {
@@ -117,3 +117,13 @@ def update_item(item_id: int, payload: UpdateRequest):
 def subtract(a: int, b: int):
     """Soustrait le deuxième nombre du premier."""
     return {"result": a - b}
+
+@app.get("/secure")
+def secure_endpoint(api_key: str = Header(...)):
+    if api_key != "mysecretkey":
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid API Key"
+        )
+
+    return {"message": "Access granted"}
