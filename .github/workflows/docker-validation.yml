@@ -1,0 +1,39 @@
+name: Docker Validation
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t tp4-fastapi:test .
+
+      - name: Run automated tests
+        run: docker run --rm tp4-fastapi:test pytest -v
+
+      - name: Start Docker container
+        run: docker run -d --name tp4-test -p 8000:8000 tp4-fastapi:test
+
+      - name: Validate API
+        run: |
+          for i in {1..10}; do
+            if curl --fail http://localhost:8000/; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs tp4-test
+          exit 1
+
+      - name: Stop Docker container
+        if: always()
+        run: docker rm -f tp4-test
