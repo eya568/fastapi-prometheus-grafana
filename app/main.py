@@ -1,0 +1,119 @@
+"""Application FastAPI pour les opérations mathématiques et la gestion des articles."""
+
+import socket
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+app = FastAPI()
+
+items_db: dict[int, dict] = {
+    1: {"name": "item1", "value": 10.0},
+    2: {"name": "item2", "value": 20.0},
+}
+
+
+@app.get("/")
+def read_root():
+    """Retourne un message de bienvenue."""
+    return {"message": "it works!"}
+
+
+@app.get("/addition")
+def addition(a: float, b: float):
+    """Additionne deux nombres."""
+    return {"result": a + b}
+
+
+def home():
+    """Retourne le message d'accueil."""
+    return {"message": "it works!"}
+
+
+@app.get("/greeting")
+def greeting(name: str):
+    """Retourne un message avec le nom du PC et son adresse IP."""
+    hostname = socket.gethostname()
+    ip = "Unavailable"
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+
+    try:
+        sock.connect(("8.8.8.8", 80))
+        ip = sock.getsockname()[0]
+    except OSError:
+        pass
+    finally:
+        sock.close()
+
+    return {
+        "message": f"Hello, {name}",
+        "developer": "Dev2",
+        "hostname": hostname,
+        "IP": ip
+    }
+
+
+class Numbers(BaseModel):
+    """Représente deux nombres pour une multiplication."""
+
+    a: float
+    b: float
+
+
+@app.post("/multiply")
+def multiply(numbers: Numbers):
+    """Multiplie deux nombres."""
+    return {"result": numbers.a * numbers.b, "developper": "Dev1"}
+
+
+class DivideRequest(BaseModel):
+    """Représente les données nécessaires à une division."""
+
+    a: float
+    b: float
+
+
+@app.post("/divide")
+def divide(payload: DivideRequest):
+    """Divise deux nombres et empêche la division par zéro."""
+    if payload.b == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Division by zero is not allowed"
+        )
+
+    return {"result": payload.a / payload.b}
+
+
+@app.delete("/remove/{item_id}")
+def remove_item(item_id: int):
+    """Retourne un message de confirmation de suppression."""
+    return {"message": f"Item {item_id} removed"}
+
+
+class UpdateRequest(BaseModel):
+    """Représente les données nécessaires à la modification d'un article."""
+
+    name: str
+    value: float
+
+
+@app.put("/update/{item_id}")
+def update_item(item_id: int, payload: UpdateRequest):
+    """Met à jour un article dans la base de données en mémoire."""
+    if item_id not in items_db:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    items_db[item_id] = {
+        "name": payload.name,
+        "value": payload.value
+    }
+
+    return {"id": item_id, "item": items_db[item_id]}
+
+
+@app.get("/subtract")
+def subtract(a: int, b: int):
+    """Soustrait le deuxième nombre du premier."""
+    return {"result": a - b}
