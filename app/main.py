@@ -1,12 +1,14 @@
-"""Application FastAPI pour les opérations mathématiques et la gestion des articles."""
-
 import socket
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 
-from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from fastapi import FastAPI, HTTPException, Header
 app = FastAPI()
-
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+API_KEY = os.getenv("API_KEY")
 items_db: dict[int, dict] = {
     1: {"name": "item1", "value": 10.0},
     2: {"name": "item2", "value": 20.0},
@@ -120,7 +122,13 @@ def subtract(a: int, b: int):
 
 @app.get("/secure")
 def secure_endpoint(api_key: str = Header(...)):
-    if api_key != "mysecretkey":
+    if not API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="API key is not configured"
+        )
+
+    if api_key != API_KEY:
         raise HTTPException(
             status_code=401,
             detail="Invalid API Key"
