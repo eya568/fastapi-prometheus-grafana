@@ -186,3 +186,12 @@ def test_read_root():
     response = client.get("/")
     assert response.status_code == 200
     assert response.json() == {"message": "it works!"}
+
+def test_unstable_ok():
+    response = client.get("/demo/unstable?fail_rate=0&max_delay=0")
+    assert response.status_code == 200
+
+
+def test_unstable_error():
+    response = client.get("/demo/unstable?fail_rate=1&max_delay=0")
+    assert response.status_code == 500

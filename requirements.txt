@@ -4,3 +4,5 @@ pytest
 httpx
 pytest-cov
 pylint
+python-dotenv
+prometheus-fastapi-instrumentator

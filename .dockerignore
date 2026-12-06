@@ -1,10 +1,26 @@
+# Environment variables and secrets
+.env
+.env.*
+
+# Python virtual environment
 .venv/
-.idea/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Git
 .git/
 .github/
-__pycache__/
-.pytest_cache/
-htmlcov/
-.coverage
-coverage.xml
-report.xml
+
+# IDE
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Reports
+trivy-report.txt

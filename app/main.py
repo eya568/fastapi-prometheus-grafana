@@ -1,8 +1,11 @@
+import random
 import socket
 import os
+import time
 from pathlib import Path
 from dotenv import load_dotenv
-
+from prometheus_fastapi_instrumentator import Instrumentator
+from fastapi.testclient import TestClient
 from pydantic import BaseModel
 from fastapi import FastAPI, HTTPException, Header
 app = FastAPI()
@@ -13,7 +16,12 @@ items_db: dict[int, dict] = {
     1: {"name": "item1", "value": 10.0},
     2: {"name": "item2", "value": 20.0},
 }
-
+#instrument(app) attaches the measuring middleware.
+#expose(app) creates the /metrics route.
+#excluded_handlers stops Prometheus's own scrapes from polluting the stats
+Instrumentator(excluded_handlers=["/metrics"]).instrument(app).expose(
+    app, include_in_schema=False
+)
 
 @app.get("/")
 def read_root():
@@ -135,3 +143,13 @@ def secure_endpoint(api_key: str = Header(...)):
         )
 
     return {"message": "Access granted"}
+
+
+@app.get("/demo/unstable")
+def unstable(fail_rate: float = 0.2, max_delay: float = 0.5):
+    """Endpoint de démonstration : latence aléatoire et erreurs 500 simulées."""
+    time.sleep(random.uniform(0, max_delay))
+    if random.random() < fail_rate:
+        raise HTTPException(status_code=500, detail="Simulated server error")
+    return {"status": "ok"}
+
